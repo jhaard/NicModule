@@ -1,7 +1,7 @@
 <#
     .SYNOPSIS
         QUICK-NIC v. 1.0.0
-        Quick CLI-interface for changing IPv4-settings on a Network Interface Card.
+        Quick CLI for changing IPv4-settings on a Network Interface Card.
 
     .DESCRIPTION
         Listing available adapters and lets the user chose one of these.
@@ -58,5 +58,5 @@ function Get-QuickNic {
 
     # Choose in the menu
     Get-MenuChoice -Adapter $adapter
-    
+
 }
