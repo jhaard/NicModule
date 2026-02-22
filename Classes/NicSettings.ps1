@@ -4,14 +4,16 @@ class NicSettings {
     [string]$SubnetMask
     [string]$Gateway
     [string[]]$DNS
+    [bool]$IsDhcp 
 
-    NetworkAdapter([string]$interfaceAlias) {
+    NicSettings([string]$interfaceAlias) {
         $this.InterfaceAlias = $interfaceAlias
-    
-        $interface = Get-NetIPInterface -InterfaceAlias $this.InterfaceAlias -AddressFamily IPv4
-    
-        if ($interface.Dhcp -eq "Enabled") {
-            Write-Host "DHCP is activated on $($this.InterfaceAlias)"
+
+        $interface = (Get-NetIPInterface -InterfaceAlias $this.InterfaceAlias -AddressFamily IPv4).Dhcp
+        $this.IsDhcp = $interface -eq "Enabled"
+
+        if ($this.IsDhcp) {
+            Write-Host "DHCP is activated on $($this.InterfaceAlias)" -ForegroundColor Yellow
         }
         else {
             $this.LoadCurrentSettings()
@@ -42,15 +44,14 @@ class NicSettings {
     }
 
     [void] SetIPSettings([string]$ipAddress, [string]$subnetMask, [string]$gateway) {
-        $prefix = $this.ConvertMaskToPrefix($subnetMask)
 
-        Remove-NetIPAddress -InterfaceAlias $this.InterfaceAlias -Confirm:$false -ErrorAction SilentlyContinue
-        Remove-NetRoute -InterfaceAlias $this.InterfaceAlias -Confirm:$false -ErrorAction SilentlyContinue
-        New-NetIPAddress -InterfaceAlias $this.InterfaceAlias -IPAddress $ipAddress -PrefixLength $prefix -DefaultGateway $gateway
-        
+        Set-NetIPInterface -InterfaceAlias $this.InterfaceAlias -Dhcp Disabled
+        netsh interface ip set address name="$($this.InterfaceAlias)" static $ipAddress $subnetMask $gateway
+
         $this.IPAddress = $ipAddress
         $this.SubnetMask = $subnetMask
         $this.Gateway = $gateway
+        $this.IsDhcp = $false
     }
 
     [void] SetDns([string]$primaryDns, [string]$secondaryDns) {
@@ -80,16 +81,21 @@ class NicSettings {
     }
 
     [void] PrintSettings() {
-        $line = "=" * 120 
-        Write-Host $line -ForegroundColor DarkGray
-        $this.PrintWithColor("IPv4-Settings", "")
-        Write-Host $line -ForegroundColor DarkGray
-        $this.printWithColor("Network adapter:    $($this.InterfaceAlias)")
-        $this.printWithColor("IP:                 $($this.IPAddress)")
-        $this.printWithColor("Subnet mask:        $($this.SubnetMask)")
-        $this.printWithColor("Gateway:            $($this.Gateway)")
-        $this.printWithColor("Primary DNS:        $($this.DNS[0])")
-        $this.printWithColor("Secondary DNS:      $($this.DNS[1])")
-        Write-Host $line -ForegroundColor DarkGray
+        if ($this.IsDhcp) {
+            Write-Host "DHCP is activated"
+        }
+        else {
+            $line = "=" * 120 
+            Write-Host $line -ForegroundColor DarkGray
+            $this.PrintWithColor("IPv4-Settings", "")
+            Write-Host $line -ForegroundColor DarkGray
+            $this.PrintWithColor("Network adapter:  ", $($this.InterfaceAlias))
+            $this.PrintWithColor("IP:   ", $($this.IPAddress))
+            $this.PrintWithColor("Subnet mask:  ", $($this.SubnetMask))
+            $this.PrintWithColor("Gateway:  ", $($this.Gateway))
+            $this.PrintWithColor("Primary DNS:  ", $($this.DNS[0]))
+            $this.PrintWithColor("Secondary DNS:    ", $($this.DNS[1]))
+            Write-Host $line -ForegroundColor DarkGray
+        }
     }
 }

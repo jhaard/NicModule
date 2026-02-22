@@ -26,7 +26,7 @@ function Get-QuickNic {
     Write-Host $line
 
     # Get all adapters
-    $adapters = Get-NetAdapter
+    $adapters = @(Get-NetAdapter)
 
     Write-Host "Available adapters:" -ForegroundColor Cyan
     for ($i = 0; $i -lt $adapters.Count; $i++) {
@@ -42,7 +42,9 @@ function Get-QuickNic {
         if ($choice -match '^\d+$' -and [int]$choice -lt $adapters.Count) {
             $selectedAdapter = $adapters[[int]$choice].Name
 
-            $adapter = New-NicAdapter -InterfaceAlias $selectedAdapter
+            if ($null -eq $adapter) {
+                $adapter = New-NicAdapter -InterfaceAlias $selectedAdapter
+            }
             $validChoice = $true
         }
         else {

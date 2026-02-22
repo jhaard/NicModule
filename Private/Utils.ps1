@@ -12,18 +12,18 @@ function Get-MenuChoice {
         [NicSettings]$Adapter
     )
     do {
-        $menuChoice = Read-Host "What do you want to do?"
-        Write-Host "1 - Change IP-settings" -ForegroundColor DarkGreen
+        Write-Host "`n1 - Change IP-settings" -ForegroundColor DarkGreen
         Write-Host "2 - Reset to DHCP" -ForegroundColor DarkGreen
         Write-Host "3 - Set DNS" -ForegroundColor DarkGreen
         Write-Host "4 - Print current settings" -ForegroundColor DarkGreen
+        $menuChoice = Read-Host "`nWhat do you want to do?"
         $validMenu = $true
 
         switch ($menuChoice) {
             "1" {
-                $ip = Read-Host "IP-address:"
-                $mask = Read-Host "Subnet mask:"
-                $gateway = Read-Host "Gateway:"
+                $ip = Read-Host "IP-address"
+                $mask = Read-Host "Subnet mask"
+                $gateway = Read-Host "Gateway"
                 $Adapter.SetIPSettings($ip, $mask, $gateway)
             }
             "2" {
